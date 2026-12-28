@@ -7,3 +7,8 @@
 3. Draw new pictures for the story as functions that make `p=P()`, draw, and `return p.out()`. Canvas 1188x2112. Helpers in `draw.py`: grad, r (rectangle, radius, glow), poly, el (ellipse), line, tx, pool (light), shade (vignette). Colours are always 6-digit hex. Keep the main subject between y=300 and y=1350; captions sit around y=1560.
 4. `python3 engine.py <slug> check`, then look at `/tmp/short/sheet.png` and `/tmp/short/frames.png` and fix what looks wrong.
 5. `python3 engine.py <slug> render` writes `videos/<slug>.mp4`.
+
+## Drama stories (bullying, breakups, standing up for yourself)
+- Set `'mood': 'drama'` in `STORY`: soft chords instead of drone and heartbeat.
+- End the last line with "warm" (satisfying or hopeful end, no camera shake) or "hit" (plot twist). Extra sound: "slam" (door, locker).
+- Use lighter, warmer pictures: daylight, school hall, bedroom, cafe, phone chats. Show feeling through posture, light and distance between people. Lower `shade` values.

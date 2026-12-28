@@ -17,6 +17,8 @@ def FX(n):
     if n=='buzz': t=tt(.5); return .3*np.sign(np.sin(2*np.pi*150*t))*.5*(np.sin(2*np.pi*2.0*t)>0)
     if n=='shutter': t=tt(.22); a=rng.normal(size=len(t)); return .5*flt(a,1500,'high')*(np.exp(-t*90)+.8*np.where(t>.09,np.exp(-(t-.09)*90),0))
     if n=='ding': t=tt(1.0); return .28*(np.sin(2*np.pi*880*t)+.4*np.sin(2*np.pi*1764*t))*np.exp(-t*5)
+    if n=='warm': t=tt(1.9); return .13*sum(np.sin(2*np.pi*f*t) for f in(261.6,329.6,392,523.3))*np.minimum(1,t/.05)*np.exp(-t*1.8)
+    if n=='slam': t=tt(.35); return .6*flt(rng.normal(size=len(t)),700,'low')*np.exp(-t*16)+.5*np.sin(2*np.pi*70*t)*np.exp(-t*15)
     if n=='hit': t=tt(1.7); return .9*np.sin(2*np.pi*(38*t+18*(1-np.exp(-t*7))/7*2))*np.exp(-t*2.2)+.22*flt(rng.normal(size=len(t)),900,'low')*np.exp(-t*4)+.10*sum(np.sin(2*np.pi*f*t) for f in(466,494,523,740))*np.exp(-t*2.6)
 def audio(k):
     from kokoro_onnx import Kokoro
@@ -35,6 +37,15 @@ def audio(k):
     t=np.arange(N)/SR; u=t/T; bed=(.5*np.sin(2*np.pi*52*t)+.5*np.sin(2*np.pi*52.6*t)+u*.35*(np.sin(2*np.pi*233*t)+np.sin(2*np.pi*247*t)))*(.35+.65*u)
     b=np.zeros(N); step=1.05; q=.1
     while q<T-1.6: i=int(q*SR); x=tt(.16); r=np.sin(2*np.pi*48*x)*np.exp(-x*26); r=r[:N-i]; b[i:i+len(r)]+=r; j=i+int(.24*SR); r2=r[:max(0,N-j)]*.7; b[j:j+len(r2)]+=r2; q+=step; step=max(.62,step*.985)   # accelerating heartbeat
+    if s.get('mood')=='drama':   # soft chords instead of drone and heartbeat; the last chord turns hopeful
+        b=np.zeros(N); bed=np.zeros(N); ch=[(220,261.6,329.6),(174.6,220,261.6),(130.8,196,329.6),(196,246.9,293.7)]; q=0; c=0
+        while q<T-.3:
+            i=int(q*SR); x=tt(3.4); last=q+2.8>=T-.3; f3=(130.8,196,261.6,329.6) if last else ch[c%4]
+            r=sum(np.sin(2*np.pi*f*x+k2)+.3*np.sin(4*np.pi*f*x)*np.exp(-x*2) for k2,f in enumerate(f3))*np.minimum(1,x/.25)*np.exp(-x*.7)
+            for n2,f in enumerate(f3):   # piano-like notes
+                j=int((.35*n2)*SR); y=x[:len(x)-j]; r[j:]+=1.6*(np.sin(4*np.pi*f*y)+.35*np.sin(8*np.pi*f*y))*np.exp(-y*3)
+            r=r[:N-i]; bed[i:i+len(r)]+=r; q+=2.8; c+=1
+        bed*=.9
     x=m+.05*bed+.22*b; x*=.89/abs(x).max(); x[-int(.12*SR):]*=np.linspace(1,0,int(.12*SR))
     with wave.open('/tmp/short/'+k+'_r.wav','wb') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x*32767).astype('<i2').tobytes())
     subprocess.run(f'ffmpeg -v error -y -i /tmp/short/{k}_r.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -ac 2 /tmp/short/{k}.wav',shell=True,check=True); return T,tl
@@ -63,7 +74,7 @@ def build(k,tl,T):
         i=max(j for j,s in enumerate(sh) if s[1]<=t); q,a,x=sh[i]
         if q not in cache: cache[q]=PL[q]()
         b,g=cache[q]; u=t-a; z=OW/W*(1.02+.05*np.exp(-u*9)+.03*min(u,5)); sx=5*np.sin(t*1.7)+3*np.sin(t*4.1); sy=5*np.cos(t*1.3)
-        if t>=hit: e=np.exp(-(t-hit)*4); z*=1+.16*(1-np.exp(-(t-hit)*5)); sx+=34*e*np.sin(t*71); sy+=34*e*np.cos(t*57)
+        if t>=hit and tl[-1]['fx']=='hit': e=np.exp(-(t-hit)*4); z*=1+.16*(1-np.exp(-(t-hit)*5)); sx+=34*e*np.sin(t*71); sy+=34*e*np.cos(t*57)
         M=np.float32([[z,0,OW/2-W/2*z+sx],[0,z,OH/2-H*.45*z-H*.05*OW/W+sy]])
         A,G=[cv2.warpAffine(v,M,(OW,OH),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE) for v in(b,g)]
         fl=.9+.12*np.sin(t*9)*np.sin(t*5.3); f=cv2.addWeighted(A,1,G,float(fl),0)
