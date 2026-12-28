@@ -1,6 +1,6 @@
 import sys,time; sys.path.insert(0,'.'); from kit import *
 from PIL import Image,ImageDraw
-s=reset(); O={}
+s=reset(); s.cycles.transparent_max_bounces=10; O={}
 X0,X1,Z0,Z1,D=-4.2,4.2,-7.7,-3.0,3.2; SX=-2.9; SW=.62     # room, depth, ladder shaft
 soil=mat('soil','#3a2114',.95,'#7a4c2c',2.2,.9,9); dark=mat('dark','#24140c',.98,'#4a2d1b',3,.9,8)
 conc=mat('conc','#8d9096',.8,'#a9abae',1.6,.25,14); edge=mat('edge','#b4b6b8',.75,'#c6c7c8',4,.2,20)
@@ -101,25 +101,23 @@ cu=bpy.data.curves.new('t','FONT'); cu.body='BUDDY'; cu.size=.27; cu.extrude=.01
 g=O['pile']=group('pile',(2.6,1.0,0)); 
 for i in range(230): a=R.uniform(0,6.28); q=R.uniform(0,1)**.6; r=R.uniform(.09,.24); ball(1.35*q*math.cos(a),.8*q*math.sin(a),1.25*(1-q)*R.uniform(.5,1),r,soil if i%2 else dark,(1,1,.85),g,n=9)
 # --- builder: poses are separate groups
-skin=mat('skin','#c98662',.5,sss=.25); hair=mat('hair','#2a1710',.55,'#4a2a1a',9,.3); hood=mat('hood','#1f5fc0',.9,'#2a70d6',5,.25,60,sheen=.4); jean=mat('jean','#22304c',.9,'#31446a',6,.3,80); shoe=mat('shoe','#ece7dc',.6); eyew=mat('eyew','#fbfaf6',.15,coat=1); eyeb=mat('eyeb','#1c120c',.1,coat=1); lip=mat('lip','#8a3f36',.5)
+import people as PP; eyeb=mat('eyeb','#1c120c',.1,coat=1)
+BEN=PP.Human(clothes=['male_worksuit01','shoes02'],hair='short02',hairColor='#4a2e1c',muscle=.6,african=.1,caucasian=.9); V3=lambda q:(q[0],-q[2],q[1]); steel2=mat('blade','#9aa3ad',.3,metal=.9)
 def person(name,pose):
-    g=group(name); hz=2.02
-    ball(0,0,hz,.30,skin,(.92,.95,1.08),g); ball(0,-.29,hz-.04,.05,skin,(1,1,.9),g,n=16)
-    for q in(-1,1): ball(q*.11,-.245,hz+.05,.058,eyew,par=g,n=20); ball(q*.108,-.295,hz+.05,.028,eyeb,par=g,n=16); ball(q*.285,0,hz,.065,skin,(.5,1,1.2),g,n=16); rod((q*.06,-.283,hz+.165),(q*.165,-.262,hz+.145),.013,hair,g,n=8)
-    [rod(((i-2.5)*.036,-.275+abs(i-2.5)*.004,hz-.16+((i-2.5)**2)*.006),((i-1.5)*.036,-.275+abs(i-1.5)*.004,hz-.16+((i-1.5)**2)*.006),.013,lip,g,n=8) for i in range(5)]
-    a=R.normal(size=(5200,3)); a/=np.linalg.norm(a,axis=1)[:,None]; k=(a[:,2]>.18-.55*np.maximum(a[:,1],-.1))&~((a[:,1]<-.35)&(a[:,2]<.62)); a=a[k]; ball(0,.03,hz+.05,.30,hair,(.95,.98,1.03),g) if 0 else None
-    strands(np.array([0,0,hz])+a*np.array([.28,.29,.325]),a*np.array([1,1,.6])+[0,-.25,.1],.13,.017,hair,g,.35,.5,'hair')
-    ball(0,.02,hz+.07,.292,hair,(.95,.93,1.0),g).location.y=.045
-    rod((0,0,1.62),(0,0,1.78),.1,skin,g); rod((0,0,1.02),(0,0,1.45),.27,hood,g,.25); ball(0,.08,1.66,.2,hood,(1.15,.95,.55),g)
-    for q in(-1,1):
-        if pose=='climb': A=((q*.27,-.02,1.52),(q*.42,.18,1.8),(q*.3,.42,2.25 if q>0 else 2.0)); K=((q*.13,0,.95),(q*.18,-.1 if 0 else .15,.6),(q*.2,.3,.28 if q>0 else .05))
-        elif pose in('dig1','dig2'): dz=0 if pose=='dig1' else -.28; A=((q*.27,-.05,1.52),(.18+q*.3,-.3,1.25+dz*.4),(.35+q*.17,-.42,1.12+dz-q*.1)); K=((q*.13,0,.95),(q*.17,-.08,.52),(q*.19,0,.1))
-        elif pose=='cheer': A=((q*.27,0,1.52),(q*.52,-.05,1.75),(q*.5,-.12,2.2)); K=((q*.13,0,.95),(q*.15,-.03,.52),(q*.17,0,.1))
-        else: A=((q*.27,0,1.52),(q*.4,.02,1.2),(q*.4,-.1,.92)); K=((q*.13,0,.95),(q*.15,-.03,.52),(q*.17,0,.1))
-        rod(A[0],A[1],.1,hood,g,.085); rod(A[1],A[2],.085,hood,g,.07); ball(*A[2],.085,skin,par=g,n=16); rod(K[0],K[1],.13,jean,g,.105); rod(K[1],K[2],.105,jean,g,.09); ball(K[2][0],K[2][1]-.08,max(.07,K[2][2]-.02),.12,shoe,(.85,1.5,.7),g,n=16)
-    if pose in('dig1','dig2'): dz=0 if pose=='dig1' else -.3; rod((.05,-.38,1.35+dz*.5),(.85,-.5,.5+dz),.028,wood,g,n=8); box(.78,1.08,-.62,-.42,.1+dz,.55+dz,mat('blade','#9aa3ad',.3,metal=.9),.03,g,rot=(0,-.5,0))
+    L=dict(PP.LEGS); face=dict(PP.SMILE); ps=dict(PP.STAND); shovel=None
+    if pose in('dig1','dig2'):
+        dn=.0 if pose=='dig1' else -.16; A=np.array((-.16,1.16+dn,.30)); B_=np.array((.10,.86+dn*1.4,.46)); shovel=(A,A+(B_-A)*2.75)
+        ps=dict(turn={'Spine':((1,0,0),12 if dn==0 else 24),'Spine1':((1,0,0),6),'Neck':((1,0,0),6)},hand=PP.grip(A,B_),foot=dict(Left=((.17,.09,.16),(0,0,1)),Right=((-.16,.09,-.16),(0,0,1))),curl=dict(Left=.95,Right=.95),root=(0,-.05 if dn==0 else -.11,0)); face=dict(mouthPress=.4,browDownLeft=.4,browDownRight=.4)
+    elif pose=='push': ps=dict(turn={'Spine':((1,0,0),16),'Neck':((1,0,0),-8)},hand=dict(Left=((.2,1.25,.62),(.8,-.6,0)),Right=((-.2,1.25,.62),(-.8,-.6,0))),foot=dict(Left=((.1,.09,.28),(0,0,1)),Right=((-.1,.13,-.42),(0,0,1))),curl=dict(Left=.05,Right=.05),root=(0,-.06,0)); face=dict(mouthPress=.5,browDownLeft=.3,browDownRight=.3)
+    elif pose in('climb','climb2'):
+        q=1 if pose=='climb' else -1; f=dict(Left=((.13,.42 if q>0 else .11,.24),(.15,0,1)),Right=((-.13,.11 if q>0 else .42,.24),(-.15,0,1))); ps=dict(hand=dict(Left=((.22,1.62 if q>0 else 1.32,.34),(.8,-.6,-.2)),Right=((-.22,1.32 if q>0 else 1.62,.34),(-.8,-.6,-.2))),foot=f,curl=dict(Left=.9,Right=.9),turn={'Neck':((0,1,0),18*q)})
+    elif pose=='cheer': ps=dict(aim=dict(L,LeftArm=(.5,.75,.25),LeftForeArm=(-.1,1,.15),RightArm=(-.16,-1,.02),RightForeArm=(-.08,-1,.2)),curl=dict(Left=1,Right=.4)); face=dict(PP.SMILE,mouthSmile=1,jawOpen=.25)
+    elif pose=='shock': ps=dict(aim=dict(L,LeftArm=(.16,-1,.02),LeftForeArm=(.08,-1,.18)),hand=dict(Right=((-.13,1.67,.04),(-1,.1,.2))),curl=dict(Left=.3,Right=.15)); face=dict(jawOpen=.55,eyeWideLeft=.8,eyeWideRight=.8,browInnerUpLeft=.9,browInnerUpRight=.9,browOuterUpLeft=.8,browOuterUpRight=.8)
+    g=BEN.build(name,ps,face,1.33)
+    if shovel:
+        a,b=shovel; rod(V3(a),V3(b),.017,wood,g,n=10); d=Vector(V3(b))-Vector(V3(a)); o=box(-.12,.12,-.012,.012,-.17,.17,steel2,.01,g); o.location=Vector(V3(b))+d.normalized()*.13; o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); rod(V3(a+np.array((-.07,.0,.0))),V3(a+np.array((.07,.0,.0))),.016,wood,g,n=10)
     return g
-O['man']={k:person(k,k) for k in('stand','dig1','dig2','climb','cheer')}
+O['man']={k:person(k,k) for k in('stand','dig1','dig2','climb','climb2','cheer','push','shock')}
 # --- dog with popcorn, sitting on chair 1
 fur=mat('fur','#a8662c',.7,'#d39a55',5,sheen=.3); fur2=mat('fur2','#e9d6b4',.7,'#f7ebd2',5,sheen=.3); fur3=mat('fur3','#6d3d1a',.7,'#8f5528',5,sheen=.3); nose=mat('nose','#15100e',.2,coat=1); tong=mat('tong','#d8586a',.35,sss=.2)
 g=O['dog']=group('dog',(.35,1.0,F+.72)); furball(0,.08,.42,.37,fur,(1,.85,1.2),g,3800); furball(0,-.16,.42,.24,fur2,(.95,.8,1.4),g,2000)
@@ -135,7 +133,7 @@ O['sun']=sun((math.radians(52),0,math.radians(-28)),4.2,'#fff0d8'); O['front']=a
 nt=s.world.node_tree; bg=nt.nodes.get('Background') or nt.nodes.new('ShaderNodeBackground'); out=nt.nodes.get('World Output') or nt.nodes.new('ShaderNodeOutputWorld'); nt.links.new(bg.outputs[0],out.inputs[0])
 tc=nt.nodes.new('ShaderNodeTexCoord'); sp=nt.nodes.new('ShaderNodeSeparateXYZ'); rp=nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(tc.outputs['Generated'],sp.inputs[0]); nt.links.new(sp.outputs[2],rp.inputs[0]); nt.links.new(rp.outputs[0],bg.inputs[0]); O['ramp']=rp; O['bg']=bg
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; cam.sensor_fit='VERTICAL'; cam.sensor_height=24
-CAMS=dict(wide=((.0,-30,.6),(0,0,-1.7),16.6),room=((.3,-24,-3.4),(.0,.5,-4.9),11.6),top=((-1.2,-24,3.2),(-1.2,0,.9),10.0),seat=((.2,-17,-4.3),(.15,1,-5.35),7.2))
+CAMS=dict(wide=((.0,-30,.6),(0,0,-1.7),16.6),room=((.1,-26,-2.6),(.0,.5,-4.2),14.6),top=((-1.6,-24,3.2),(-1.6,0,.9),12.0),seat=((.2,-17,-4.3),(.15,1,-5.35),7.2))
 def setcam(n):
     p,t,hh=CAMS[n]; p,t=Vector(p),Vector(t); co.location=p; co.rotation_euler=(t-p).to_track_quat('-Z','Y').to_euler(); cam.angle=2*math.atan(hh/2/(t-p).length)
 def night(v):
@@ -163,5 +161,7 @@ def render(path,w=720,spp=24): s.render.resolution_x=w; s.render.resolution_y=w*
 if __name__=='__main__':
     c=s.cycles; c.use_adaptive_sampling=False; c.max_bounces=4; c.diffuse_bounces=2; c.transmission_bounces=2
     CAMS['face']=((SX+.6,-14,-5.2),(SX+.3,0,-6.0),4.2)
-    tests=[dict(cam='face',man=('stand',SX,.4,F,.25)),dict(cam='wide',nite=1,movie=1,man=('climb',SX,.12,-4.2)),dict(cam='seat',nite=1,movie=0,dog=1,head=.2,man=('stand',SX+1.0,.6,F,.9)),dict(cam='top',dug=.1,wall=0,ladder=0,floor=0,lights=0,screen=0,ch1=0,ch2=0,pop=0,dh=2.4,pile=.2,man=('dig2',SX,.45,-1.3))]
-    for i,q in enumerate(tests): T=time.time(); state(**q); render(f'/tmp/r3/t{i}.jpg',spp=8); print(i,round(time.time()-T,1))
+    B0=dict(dug=0.,wall=0.,ladder=0.,floor=0,lights=0,screen=0.,ch1=0.,ch2=0.,pop=0.)
+    tests=[dict(B0,cam='top',dh=1.2,man=('push',SX-1.0+1.2,-.1,.02,1.45)),dict(B0,cam='wide',dug=.4,dh=2.4,pile=.4,man=('dig2',-1.4,-.25,-5.4,.75)),dict(cam='room',ch2=0,man=('cheer',SX,.2,F,.3)),dict(cam='wide',nite=1,movie=1,man=('climb',SX,.16,-4.2,math.pi)),dict(cam='seat',nite=1,movie=0,dog=1,man=('shock',SX+1.05,.5,F,.95))]
+    CAMS['seat']=((.0,-17,-4.4),(-.35,1,-5.35),7.4)
+    for i,q in enumerate(tests): T=time.time(); state(**q); render(f'/tmp/r3/t{i}.jpg',540,8); print(i,round(time.time()-T,1))

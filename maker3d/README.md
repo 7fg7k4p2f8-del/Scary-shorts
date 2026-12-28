@@ -10,7 +10,16 @@ For a new story make a new folder: copy the four files, build NEW sets and chara
 Timing on 2 cores: 810x1440 with 7 samples plus denoising is about 20 s per picture. Keep a Short to 60-110 unique pictures (20-35 min): move in steps of 1/8 to 1/12 s, hold still pictures and let the 2D zoom carry them.
 - First render 3-5 test pictures small (width 400) and LOOK at them: framing (subject fully in view), light, faces, floating or overlapping things.
 - Run `film.py frames` in the background and wait with foreground sleeps; it resumes where it stopped.
-- People are friendly stylised figures, not real people.
+- People: use `people.py`, realistic humans (see below). Do not build people from balls and rods any more.
 - Captions must not cover faces or the main action.
 
 Voice: lively. am_fenrir and am_liam have the liveliest melody, then am_puck, am_eric, bm_fable, af_heart. Write short sentences with exclamation marks where it fits; speed 1.12-1.18. Scary or sad lines may be calmer.
+
+## Realistic people (`people.py`, data in `humans/`, CC0 MakeHuman; list of sources in humans/LICENSE.ASSETS.md)
+`h=Human(gender=1,age=.1,skin='young_caucasian_male',hair='short02',clothes=['male_worksuit01','shoes02'])`, then `h.build('name',pose,face,scale)`. One Human can be built in several poses; show one at a time (see `person()` and `state()` in scene.py).
+- gender 0 female, 1 male; age 0..1 = 18..90 years (adults only); african/asian/caucasian weights; muscle, weight, height 0..1. Vary people across stories.
+- Skins: {young,middleage,old}_{african,asian,caucasian}_{female,male}. Match skin, age and gender with the shape.
+- Hair, clothes, shoes, hats: see `proxies/` file names. male_casualsuit04 and female_casualsuit02 carry the MakeHuman logo: avoid those two.
+- Pose: `aim` (direction per bone), `hand`/`foot` (target in metres plus elbow/knee direction), `turn` (axis, degrees), `curl` (fingers), `root`. Body axes: x = the person's left, y = up, z = forward. Start from STAND, LEGS, grip().
+- Face: mouthSmile, mouthFrown, jawOpen, browInnerUpLeft/Right, browDownLeft/Right, eyeWideLeft/Right, eyeBlinkLeft/Right, mouthPress. Combine a few and look at a close-up.
+- Set `scene.cycles.transparent_max_bounces=10` for hair. Shorts for grown-ups with faces close to the camera look best with soft side light.

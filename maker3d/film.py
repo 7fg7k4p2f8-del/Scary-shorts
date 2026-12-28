@@ -55,10 +55,10 @@ def st(t,k):
     if t<k['rew']: return dict(cam='wide',nite=1,movie=ti)
     b=dict(cam='wide',dug=0.,wall=0.,ladder=0.,floor=0,lights=0,screen=0.,ch1=0.,ch2=0.,pop=0.,dh=0.,pile=0.)
     if t<k['dig']:
-        d=round(2.4*ez(q((t-k['dh1'])/.7,8)),3); return {**b,'cam':'top','dh':d,'man':('stand',round(SX-1.25+d*.9,3),.35,.02,.5)}
+        d=round(2.4*ez(q((t-k['dh1'])/.7,8)),3); return {**b,'cam':'top','dh':d,'man':('push' if d>0 else 'stand',round(SX-1.92+d,3),-.1,.02,1.45 if d>0 else .5)}
     if t<k['wall']:
         g=max(1/32,q((t-k['dig'])/(k['digend']-k['dig']),32)); return {**b,'cam':'top' if g<.1 else 'wide','dh':2.4,'dug':g,'pile':g,'digger':(g,int(t*5)%2)}
-    b.update(dug=1.,dh=2.4,pile=1.,cam='room',man=('stand',SX,.3,F-.1 if t<k['floor'] else F,.35))
+    b.update(dug=1.,dh=2.4,pile=1.,cam='room',man=('stand',SX+.25,.1,F-.1 if t<k['floor'] else F,.35))
     b['wall']=max(.12,q((t-k['wall'])/.55,6)); b['ladder']=q((t-k['lad'])/.35,4) if t>k['lad'] else 0.
     if t>=k['wall']+.8: b['pile']=0.
     b['floor']=int(c1((t-k['floor'])/.77)*14) if t>k['floor'] else 0; b['lights']=int(t>=k['lights'])
@@ -66,10 +66,10 @@ def st(t,k):
     if k['scr']+.2<t<k['dh2']: b['man']=('cheer',)+b['man'][1:]
     if t<k['dh2']: return b
     b.update(cam='top',dh=round(2.4*(1-ez(q((t-k['dh2'])/.7,8))),3),man=None)
-    if t<k['nite']: b['man']=('stand',round(SX+1.9+b['dh']*.0+ (b['dh']*.9),3),.1,.02,-.3); return b
+    if t<k['nite']: b['man']=('push',round(SX+1.92+b['dh'],3),-.1,.02,-1.45) if b['dh']>0 else ('cheer',SX+1.95,-.1,.02,-.25); return b
     if t<k['dog']:
-        u=q((t-k['climb'])/1.5,12); z=round(-2.6+(F+2.6)*u,3); return dict(cam='wide',nite=1,movie=ti,man=None if t<k['climb'] else ('climb' if u<1 else 'stand',SX,.12,z)+((.5,) if u>=1 else ()))
-    u=t-k['dog']; hd=round(.22*math.sin(2*math.pi*round(u*5)/5/1.6),2); return dict(cam='seat',nite=1,movie=ti,dog=1.,head=hd,man=('stand',SX+1.0,.6,F,.9))
+        u=q((t-k['climb'])/1.5,12); z=round(-2.6+(F+2.6)*u,3); return dict(cam='wide',nite=1,movie=ti,man=None if t<k['climb'] else ((('climb','climb2')[int(round(u*12))%2],SX,.16,z,3.1416) if u<1 else ('stand',SX+.3,.1,z,.6)))
+    u=t-k['dog']; hd=round(.22*math.sin(2*math.pi*round(u*5)/5/1.6),2); return dict(cam='seat',nite=1,movie=ti,dog=1.,head=hd,man=('shock',SX+1.05,.5,F,.95))
 key=lambda d:hashlib.md5(json.dumps(d,sort_keys=True).encode()).hexdigest()[:12]
 def plan():
     T,tl=pickle.load(open('/tmp/r3/t.pkl','rb')); k=times(tl); fr=[st(i/30,k) for i in range(int(T*30))]; return T,tl,k,fr
@@ -86,7 +86,7 @@ def frames(limit):
             i=min(len(C)-1,int(g[0]*len(C))); w=C[i:i+14]; x=sum(o.location.x for o in w)/len(w); z=sum(o.location.z for o in w)/len(w)
             if z>-3.0 or abs(x-SX)<.4 and z>-3.4: x,z=SX,z+.25
             else: x,z=max(SX,x-1.0),max(-7.65,min(-5.45,z-1.0))
-            d['man']=('dig1' if g[1] else 'dig2',x,-.1,z)
+            d['man']=('dig1' if g[1] else 'dig2',x,-.25,z,.75)
         S.state(**d); S.render(f'/tmp/r3/part.jpg',810,7); os.rename('/tmp/r3/part.jpg',f'{FD}/{h}.jpg')
         if n%5==0: print(n,round(time.time()-t0),flush=True)
     print('left',sum(not os.path.exists(f'{FD}/{h}.jpg') for h in u),flush=True)
