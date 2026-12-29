@@ -1,4 +1,4 @@
-"""python3 film.py audio | frames [seconds]   (runaway bride)""" Order: film.py audio, film.py frames, video.py render; test.py for small test pictures.
+"""python3 film.py audio | frames [seconds]   (runaway bride). Order: film.py audio, film.py frames, video.py render; test.py for small test pictures."""
 import sys,os,math,wave,subprocess,pickle,json,hashlib,time
 import numpy as np
 from shots import shot
