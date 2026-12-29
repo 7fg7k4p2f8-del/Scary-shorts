@@ -1,0 +1,5 @@
+import sys,time,math; import scene as S; from shots import shot; S.fast()
+T=dict(run=(.5,'c',0),run2=(.9,'c',1),gface=(0,),van=(.4,),bike=(.3,'c',1),chase=(.5,'c',0),park=(1,),hide=(0,1),alarm=(0,1),burst=(.7,'c',0),lump=(0,'c',1),bride=(0,'a'),guard=(.7,'c',0),grab=(0,),pull=(0,'c',1),reveal=(0,),gx=(0,'a'),oma=(0,'a'),omat=(0,'b'),aisle=(.4,'a'))
+w=sys.argv[1].split(',') if len(sys.argv)>1 else list(T); t0=time.time()
+for n in w: S.state(**shot(n.rstrip('2'),*T[n])); S.render(f'/tmp/r3/t_{n}.jpg',360,7); print(n,round(time.time()-t0,1),flush=True)
+import cv2,numpy as np; im=[cv2.imread(f'/tmp/r3/t_{n}.jpg') for n in w]; c=min(5,len(im)); im+=[im[0]*0]*(-len(im)%c); cv2.imwrite('/tmp/r3/sheet.jpg',np.vstack([np.hstack(im[i:i+c]) for i in range(0,len(im),c)]))
