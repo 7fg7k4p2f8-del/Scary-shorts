@@ -23,3 +23,6 @@ Voice: lively. am_fenrir and am_liam have the liveliest melody, then am_puck, am
 - Pose: `aim` (direction per bone), `hand`/`foot` (target in metres plus elbow/knee direction), `turn` (axis, degrees), `curl` (fingers), `root`. Body axes: x = the person's left, y = up, z = forward. Start from STAND, LEGS, grip().
 - Face: mouthSmile, mouthFrown, jawOpen, browInnerUpLeft/Right, browDownLeft/Right, eyeWideLeft/Right, eyeBlinkLeft/Right, mouthPress. Combine a few and look at a close-up.
 - Set `scene.cycles.transparent_max_bounces=10` for hair. Shorts for grown-ups with faces close to the camera look best with soft side light.
+
+## Tense narrator (asked by the user on 30 December 2026: "a better, more exciting voice")
+See `captain_out_the_window/film.py`: a blend of two voices (`.55*bm_lewis+.45*am_fenrir`, give the blended style array to `K.create`), and every sentence has its own speed, loudness and pause: slow and low for dread (.92-1.0), fast and loud for danger (1.12-1.2), a short silence before a bang or the ending. Captions follow the sentences (`sub`). Vary the blend per story, but keep this way of telling. Never let loose papers or props pass through faces.
