@@ -1,6 +1,6 @@
 # 3D maker (Blender bpy, Cycles on CPU): preferred look for all Shorts
 
-Setup: `sh ../maker/setup.sh; pip install --break-system-packages -q bpy` (needs Python 3.13).
+Setup: `sh ../maker/setup.sh; pip install --break-system-packages -q bpy==5.3.0` (needs Python 3.13; 5.3.1 crashed with "Bus error" on 31 December 2026).
 - `kit.py`: building blocks. box (limits, bevel), ball, rod (limb), furball, strands (grass, hair), mat (procedural material: two colours, bump, stretch, sheen, coat, emit), area/sun lights, picture + screen, group, show.
 - `scene.py`: full example (cinema under a doghouse) with `person(name, pose)`, dog, chairs, garden, day and night, camera presets and `state(...)`, which sets everything for one frame.
 - `film.py`: story lines, voice, sounds, and `st(t)`: time -> state. Equal states are rendered once. `video.py`: adds slow zoom, captions, hook and sound.
@@ -26,3 +26,7 @@ Voice: lively. am_fenrir and am_liam have the liveliest melody, then am_puck, am
 
 ## Tense narrator (asked by the user on 30 December 2026: "a better, more exciting voice")
 See `captain_out_the_window/film.py`: a blend of two voices (`.55*bm_lewis+.45*am_fenrir`, give the blended style array to `K.create`), and every sentence has its own speed, loudness and pause: slow and low for dread (.92-1.0), fast and loud for danger (1.12-1.2), a short silence before a bang or the ending. Captions follow the sentences (`sub`). Vary the blend per story, but keep this way of telling. Never let loose papers or props pass through faces.
+
+## New in `thirteen_wax_figures/` (31 December 2026)
+- `gaze` in a pose turns only the eyeballs; `Human.cut` removes hair above a height so that a hat fits; `paint()` draws make-up on the skin (clown, wax, beard); `attach()` fixes hats, glasses, tears and phones to a bone; `cu(name,distance,yaw)` in shots.py puts the camera in front of any face.
+- Speed: `denoising_quality/prefilter='FAST'` and 6 samples at 810 wide: about 30 s per picture on 2 cores (moving shots at 648 wide about 20 s). Test sheets at 270 wide cost 5 s per shot: test ALL shots that way first.
