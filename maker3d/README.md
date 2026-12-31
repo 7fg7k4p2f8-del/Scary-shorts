@@ -30,3 +30,13 @@ See `captain_out_the_window/film.py`: a blend of two voices (`.55*bm_lewis+.45*a
 ## New in `thirteen_wax_figures/` (31 December 2026)
 - `gaze` in a pose turns only the eyeballs; `Human.cut` removes hair above a height so that a hat fits; `paint()` draws make-up on the skin (clown, wax, beard); `attach()` fixes hats, glasses, tears and phones to a bone; `cu(name,distance,yaw)` in shots.py puts the camera in front of any face.
 - Speed: `denoising_quality/prefilter='FAST'` and 6 samples at 810 wide: about 30 s per picture on 2 cores (moving shots at 648 wide about 20 s). Test sheets at 270 wide cost 5 s per shot: test ALL shots that way first.
+
+## Realistic voice and pictures: the standard for EVERY Short (asked by the user on 1 January 2027)
+Full example: `who_woke_up/` (31 s, 64 pictures, about 40 minutes of rendering on 2 cores).
+- **Voice**: use `voice.py` (Pocket TTS), not Kokoro directly. `ref=reference(blend,text,speed)` makes a synthetic reference voice from two Kokoro voices; never use a recording of a real person as reference. `say(text,ref,10)` makes ten takes, checks the words with speech recognition and returns `(score, samples at 24 kHz, word errors, melody, heard text)`. Accept only 0 word errors; otherwise reword the sentence. Vary the blend per story; give each speaking character its own reference. The emotion of the reference text colours the voice: write a lively or tense reference sentence that fits the story. Tempo per sentence .92-1.10 with `atempo`, real pauses between sentences. Write numbers as words in the spoken text, digits in the caption.
+- The voice model is CC BY 4.0: the YouTube description must contain "Voice: Pocket TTS by Kyutai (CC BY 4.0)".
+- **Faces**: `faces.py`: `real_face()` paints stubble, uneven skin and tired eyes (leave out the stubble for women and smooth faces), `sleepwear()` makes clothes without prints. Rougher hair (.75) and cloth (.92), skin roughness .52, subsurface .22. Brown or grey eyes look more real than bright blue.
+- **Light and lens**: one clear light source that really exists in the scene (window, lamp, screen, open door), dark background, f/1.8-2.8 depth of field, focus on the eyes. Details in the room: skirting board, coats, shoes, lamp, planks.
+- **Finish in `video.py`**: film shots get grain, soft glow, a slight hand-held drift; hidden-camera, phone or archive shots get noise, lens bend and a clock. Use the security-camera look only when the story asks for it, not in every video.
+- `ffmpeg` inside Python scripts needs `-nostdin`, otherwise it can hang.
+- Speed: camera shots 540 wide with 12 samples, moving faces 720/12, still film shots 810/24: 15-45 s per picture.
