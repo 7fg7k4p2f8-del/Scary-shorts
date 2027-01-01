@@ -45,3 +45,9 @@ Full example: `who_woke_up/` (31 s, 64 pictures, about 40 minutes of rendering o
 - Outdoor water (`watermat`, `funnel`, `water()`: whirlpool, splashes, flat lake), drained crater with waterfall, live oaks, haze, spray clouds that face the camera (`puffs`), flooded mine, hard hats with lamps (`hat()`), lorry, jeep, barges, oil rig.
 - `video.py` makes smooth motion between pictures with optical flow, so 3-4 pictures per second are enough for water and slow movement. Keep steps small; fast objects (falling rig, running people) go in `STEP` and need 5-6 per second.
 - 135 pictures at 560 wide (7 samples) and close-ups at 684 (10 samples) took about 50 minutes; the video itself 5 minutes in two halves. Voice takes in `tts.py` (kept in takes.pkl), text in `lines.py`.
+
+## New in `street_landing/` (1 January 2027)
+- City street at night (`street`: brick houses with fire escapes and windows, lampposts that really give light, parked 1950s cars, bar with neon), a bus, a car you can look into, small high-wing plane with pilot (`plane()`, people parented to the plane with `par=`), sleeping city from above, airfield, bar room, court, cell. Peaked caps (`cap()`), other cloth colours with `retex()`.
+- `video.py`: `flow()` goes from coarse to fine and `between()` does not mix pixels that do not match, so fast planes no longer leave a double image. Names in `DBL` (film.py) get twice as many pictures.
+- Hide every loose prop: an object that is not placed in a shot still stands at the origin. Keep parts of a vehicle in the vehicle's own part.
+- 167 pictures at 576 (7 samples) and close-ups at 684 (10 samples): 14-17 s each on 2 cores. Higher settings (600/8, 740/14) cost 20-24 s.
