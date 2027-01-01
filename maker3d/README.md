@@ -51,3 +51,9 @@ Full example: `who_woke_up/` (31 s, 64 pictures, about 40 minutes of rendering o
 - `video.py`: `flow()` goes from coarse to fine and `between()` does not mix pixels that do not match, so fast planes no longer leave a double image. Names in `DBL` (film.py) get twice as many pictures.
 - Hide every loose prop: an object that is not placed in a shot still stands at the origin. Keep parts of a vehicle in the vehicle's own part.
 - 167 pictures at 576 (7 samples) and close-ups at 684 (10 samples): 14-17 s each on 2 cores. Higher settings (600/8, 740/14) cost 20-24 s.
+
+## New in `knock_under_the_sea/` (1 January 2027, horror)
+- Undersea station (round window you can film through from both sides, steel door, hatch with pool, lever, red alarm light), station from outside, diving suit with helmet, gloves, tank and written boards (`man(...,diver=1,board=...,air=...)`), black visor to hide a face, mist on glass and breath clouds (`fogmat`, `puff`), rising water behind glass.
+- Lamps for the camera are not seen in mirrors (`visible_glossy=False`), so they never show in glass.
+- `film.py`: shots as lists of steps; 'K' = hand follows the knocks, 'V' = mouth follows the voice. 93 pictures at 756-810 wide took about 75 minutes (40-60 s each): use 756/12 from the start.
+- Voice check on the FINISHED sound per sentence (speech recognition on each piece) found two lines drowned by effects: always do this.
