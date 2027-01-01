@@ -40,3 +40,8 @@ Full example: `who_woke_up/` (31 s, 64 pictures, about 40 minutes of rendering o
 - **Finish in `video.py`**: film shots get grain, soft glow, a slight hand-held drift; hidden-camera, phone or archive shots get noise, lens bend and a clock. Use the security-camera look only when the story asks for it, not in every video.
 - `ffmpeg` inside Python scripts needs `-nostdin`, otherwise it can hang.
 - Speed: camera shots 540 wide with 12 samples, moving faces 720/12, still film shots 810/24: 15-45 s per picture.
+
+## New in `lake_down_the_drain/` (1 January 2027)
+- Outdoor water (`watermat`, `funnel`, `water()`: whirlpool, splashes, flat lake), drained crater with waterfall, live oaks, haze, spray clouds that face the camera (`puffs`), flooded mine, hard hats with lamps (`hat()`), lorry, jeep, barges, oil rig.
+- `video.py` makes smooth motion between pictures with optical flow, so 3-4 pictures per second are enough for water and slow movement. Keep steps small; fast objects (falling rig, running people) go in `STEP` and need 5-6 per second.
+- 135 pictures at 560 wide (7 samples) and close-ups at 684 (10 samples) took about 50 minutes; the video itself 5 minutes in two halves. Voice takes in `tts.py` (kept in takes.pkl), text in `lines.py`.
