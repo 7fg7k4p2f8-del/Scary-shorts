@@ -57,3 +57,9 @@ Full example: `who_woke_up/` (31 s, 64 pictures, about 40 minutes of rendering o
 - Lamps for the camera are not seen in mirrors (`visible_glossy=False`), so they never show in glass.
 - `film.py`: shots as lists of steps; 'K' = hand follows the knocks, 'V' = mouth follows the voice. 93 pictures at 756-810 wide took about 75 minutes (40-60 s each): use 756/12 from the start.
 - Voice check on the FINISHED sound per sentence (speech recognition on each piece) found two lines drowned by effects: always do this.
+
+## New in `rocket_lightning/` (2 January 2027)
+- Moon rocket with fire, smoke and lightning in storm clouds (`rocket`, `mkbolt`, `puffmat`: glowing see-through clouds that cost no light calculation, about 10 s per picture at 756 wide), launch tower, Mission Control with console screens (good and garbled), cockpit with instrument panel, real-size switch, white space suits with clear bubble helmets and headset caps (`snoopy`, `bubble`), shirts with ties, headsets and glasses (`office`), Moon with lander, capsule with fire trail, parachutes over the sea.
+- `real_face(..., beard=)` sets how much stubble. `mkbolt`/rain/white flash: rain is drawn in `video.py` (`RAIN`), not in 3D.
+- `voice.py`: the recogniser needs `max_tokens_per_second`, otherwise it cuts long sentences; `NUM` turns numbers into words for the check. `asr.py` checks the finished sound per sentence.
+- 133 pictures at 756 (10-12 samples) took 47 minutes, the video 5 minutes.
